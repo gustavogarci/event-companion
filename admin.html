@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Config Studio</title>
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body.studio { margin: 0; background: var(--night-1, #0a1620); color: var(--cream, #eef3e4); font-family: var(--font-sans, system-ui, sans-serif); }
+    .studio-app { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+    @media (max-width: 960px) { .studio-app { grid-template-columns: 1fr; } .preview-pane { display: none; } }
+    .studio-main { padding: 20px 24px 48px; max-width: 720px; }
+    .studio-main h1 { font-size: 22px; margin: 0 0 4px; }
+    .hint { color: var(--cream-dim, #9aa78a); font-size: 13px; margin: 0 0 20px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tabs button { background: var(--night-3, #1c2c38); color: inherit; border: 1px solid var(--moss-2, #2a3d2a); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+    .tabs button.active { background: var(--lime, #cce84e); color: var(--night-0, #0a1620); font-weight: 700; }
+    label.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 13px; }
+    label.field input, label.field textarea, label.field select {
+      background: var(--night-4, #243440); color: inherit; border: 1px solid var(--moss-2, #2a3d2a);
+      border-radius: 8px; padding: 8px 10px; font: inherit;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 8px 0 16px; }
+    .checks label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .actions button, .login-box button {
+      background: var(--lime, #cce84e); color: var(--night-0, #0a1620); border: 0; border-radius: 8px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer;
+    }
+    .actions button.ghost { background: transparent; color: inherit; border: 1px solid var(--moss-2); }
+    .status { font-size: 12px; min-height: 18px; margin-top: 8px; color: var(--cream-dim); }
+    .status.ok { color: var(--lime); }
+    .status.err { color: var(--red, #e35d6a); }
+    .preview-pane { border-left: 1px solid var(--moss-1, #243024); }
+    .preview-pane iframe { width: 100%; height: 100vh; border: 0; background: #000; }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; }
+    .login-box { width: min(360px, 92vw); background: var(--night-2, #12202a); padding: 24px; border-radius: 16px; }
+    .map-wrap { position: relative; background: #0a1216; border-radius: 12px; overflow: hidden; height: 420px; cursor: crosshair; }
+    .map-wrap img { display: block; max-width: none; position: absolute; transform-origin: 0 0; pointer-events: none; }
+    .pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid #0f1a1f; cursor: grab; }
+    .pin.camp { background: #cce84e; }
+    .pin.sound_stage { background: #ff7ab0; }
+    .pin.art_installation { background: #6cdfeb; }
+    .pin.selected { box-shadow: 0 0 0 3px #ffe66d; }
+    .entry-list { max-height: 220px; overflow: auto; margin: 8px 0 12px; border: 1px solid var(--moss-2); border-radius: 8px; }
+    .entry-list button { display: block; width: 100%; text-align: left; background: transparent; color: inherit; border: 0; padding: 8px 10px; cursor: pointer; font: inherit; }
+    .entry-list button:hover, .entry-list button.sel { background: var(--night-3); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="studio">
+  <div class="login-wrap" id="login">
+    <form class="login-box" id="login-form">
+      <h1>Config Studio</h1>
+      <p class="hint">Password is <code>ADMIN_PASSWORD</code> (default locally: <code>admin</code>).</p>
+      <label class="field">Password
+        <input type="password" id="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit">Open</button>
+      <div class="status" id="login-status"></div>
+    </form>
+  </div>
+
+  <div class="studio-app hidden" id="app">
+    <div class="studio-main">
+      <h1>Config Studio</h1>
+      <p class="hint">Edit this event without opening <code>app.js</code>. Schedule JSON is still dropped in as a file.</p>
+      <div class="tabs">
+        <button type="button" class="active" data-tab="config">Event</button>
+        <button type="button" data-tab="map">Map pins</button>
+      </div>
+
+      <section id="tab-config">
+        <div class="row-2">
+          <label class="field">Event id<input id="id"></label>
+          <label class="field">Public URL<input id="url" placeholder="https://myfest.example"></label>
+        </div>
+        <div class="row-2">
+          <label class="field">Name<input id="name"></label>
+          <label class="field">Short name<input id="shortName"></label>
+        </div>
+        <label class="field">Tagline<input id="tagline"></label>
+        <label class="field">Disclaimer<textarea id="disclaimer" rows="2"></textarea></label>
+        <div class="row-2">
+          <label class="field">Start date<input id="start" type="date"></label>
+          <label class="field">End date<input id="end" type="date"></label>
+        </div>
+        <label class="field">Timezone<input id="timezone"></label>
+        <div class="row-2">
+          <label class="field">Group label<input id="groupLabel" placeholder="Venue"></label>
+          <label class="field">Alt group (music)<input id="altGroupLabel" placeholder="Stage"></label>
+        </div>
+        <label class="field">Default theme
+          <select id="defaultTheme">
+            <option value="night">Night</option>
+            <option value="sky">Sky</option>
+            <option value="healing">Healing</option>
+            <option value="ripple">Ripple</option>
+            <option value="circus">Circus</option>
+            <option value="spin">Spin</option>
+            <option value="cosmic">Cosmic</option>
+            <option value="mother-tree">Mother Tree</option>
+            <option value="thirrrst">Thirrrst</option>
+            <option value="kink">Kink</option>
+          </select>
+        </label>
+        <label class="field">Enabled themes (comma-separated)<input id="enabledThemes"></label>
+
+        <h3>Features</h3>
+        <div class="checks" id="feature-checks"></div>
+        <h3>Filter categories</h3>
+        <div class="checks" id="filter-checks"></div>
+
+        <div class="actions">
+          <button type="button" id="save">Save to disk</button>
+          <button type="button" class="ghost" id="download">Download config.json</button>
+        </div>
+        <div class="status" id="save-status"></div>
+      </section>
+
+      <section id="tab-map" class="hidden">
+        <p class="hint">Select a venue, then click the map to drop a pin. Drag to refine. Right-click a pin to delete.</p>
+        <div class="entry-list" id="entry-list"></div>
+        <div class="map-wrap" id="map-wrap">
+          <img id="map-img" alt="Festival map" src="map.webp">
+        </div>
+        <div class="actions">
+          <button type="button" id="save-pins">Save pins</button>
+          <button type="button" class="ghost" id="download-pins">Download map-locations.json</button>
+        </div>
+        <div class="status" id="pin-status"></div>
+      </section>
+    </div>
+    <div class="preview-pane">
+      <iframe id="preview" title="Live preview" src="index.html"></iframe>
+    </div>
+  </div>
+
+<script>
+const FEATURES = ["map","music","activities","favorites","themes","liveNow","neighbourhoods","easterEgg","devTools","about","analytics"];
+const FILTERS = ["type","tags","neighbourhoods","timeOfDay","duration","happeningNow"];
+const TYPE_COLOR = { camp: "camp", sound_stage: "sound_stage", art_installation: "art_installation" };
+
+let config = null;
+let eventsData = { entries: [] };
+let locations = { pageWidth: 1, pageHeight: 1, version: "studio", imagePath: "map.webp", pins: [] };
+let selectedName = null;
+let zoom = 1, panX = 0, panY = 0;
+
+const $ = id => document.getElementById(id);
+
+function checks(el, keys, obj) {
+  el.innerHTML = "";
+  for (const k of keys) {
+    const lab = document.createElement("label");
+    lab.innerHTML = `<input type="checkbox" data-k="${k}" ${obj[k] !== false ? "checked" : ""}> ${k}`;
+    el.appendChild(lab);
+  }
+}
+function readChecks(el) {
+  const out = {};
+  el.querySelectorAll("input").forEach(i => { out[i.dataset.k] = i.checked; });
+  return out;
+}
+
+function fillForm(cfg) {
+  config = cfg;
+  $("id").value = cfg.id || "";
+  $("url").value = cfg.url || "";
+  $("name").value = cfg.name || "";
+  $("shortName").value = cfg.shortName || "";
+  $("tagline").value = cfg.tagline || "";
+  $("disclaimer").value = cfg.disclaimer || "";
+  $("start").value = cfg.dates?.start || "";
+  $("end").value = cfg.dates?.end || "";
+  $("timezone").value = cfg.dates?.timezone || "America/Vancouver";
+  $("groupLabel").value = cfg.copy?.groupLabel || "Venue";
+  $("altGroupLabel").value = cfg.copy?.altGroupLabel || "Stage";
+  $("defaultTheme").value = cfg.branding?.defaultTheme || "night";
+  $("enabledThemes").value = (cfg.branding?.enabledThemes || ["night"]).join(", ");
+  checks($("feature-checks"), FEATURES, cfg.features || {});
+  checks($("filter-checks"), FILTERS, cfg.filters || {});
+}
+
+function formToConfig() {
+  const next = JSON.parse(JSON.stringify(config || {}));
+  next.id = $("id").value.trim();
+  next.url = $("url").value.trim();
+  next.name = $("name").value.trim();
+  next.shortName = $("shortName").value.trim();
+  next.tagline = $("tagline").value.trim();
+  next.disclaimer = $("disclaimer").value;
+  next.dates = { start: $("start").value, end: $("end").value, timezone: $("timezone").value.trim() };
+  next.copy = next.copy || {};
+  next.copy.groupLabel = $("groupLabel").value.trim();
+  next.copy.groupLabelPlural = next.copy.groupLabel + "s";
+  next.copy.altGroupLabel = $("altGroupLabel").value.trim();
+  next.branding = next.branding || {};
+  next.branding.defaultTheme = $("defaultTheme").value;
+  next.branding.enabledThemes = $("enabledThemes").value.split(",").map(s => s.trim()).filter(Boolean);
+  next.features = readChecks($("feature-checks"));
+  next.filters = readChecks($("filter-checks"));
+  return next;
+}
+
+function download(filename, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = filename;
+  a.click();
+}
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || res.statusText);
+  return json;
+}
+
+$("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("login-status").textContent = "";
+  try {
+    await api("/api/login", { password: $("password").value });
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    await boot();
+  } catch (err) {
+    $("login-status").textContent = err.message;
+    $("login-status").className = "status err";
+  }
+});
+
+document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b === btn));
+    $("tab-config").classList.toggle("hidden", btn.dataset.tab !== "config");
+    $("tab-map").classList.toggle("hidden", btn.dataset.tab !== "map");
+    if (btn.dataset.tab === "map") fitMap();
+  });
+});
+
+$("save").addEventListener("click", async () => {
+  const cfg = formToConfig();
+  $("save-status").textContent = "Saving…";
+  $("save-status").className = "status";
+  try {
+    await api("/api/save-config", { config: cfg });
+    config = cfg;
+    $("save-status").textContent = "Saved. Preview will refresh.";
+    $("save-status").className = "status ok";
+    $("preview").src = "index.html?t=" + Date.now();
+  } catch (err) {
+    $("save-status").textContent = err.message + " — you can still download the file.";
+    $("save-status").className = "status err";
+  }
+});
+
+$("download").addEventListener("click", () => {
+  download("config.json", JSON.stringify(formToConfig(), null, 2) + "\n");
+});
+
+$("save-pins").addEventListener("click", async () => {
+  $("pin-status").textContent = "Saving…";
+  try {
+    await api("/api/save-pins", { eventId: (config && config.id) || "sample-fest", locations });
+    $("pin-status").textContent = "Pins saved.";
+    $("pin-status").className = "status ok";
+    $("preview").src = "index.html?t=" + Date.now();
+  } catch (err) {
+    $("pin-status").textContent = err.message;
+    $("pin-status").className = "status err";
+  }
+});
+$("download-pins").addEventListener("click", () => {
+  download("map-locations.json", JSON.stringify(locations, null, 2) + "\n");
+});
+
+function renderEntries() {
+  const list = $("entry-list");
+  list.innerHTML = "";
+  for (const e of eventsData.entries || []) {
+    const b = document.createElement("button");
+    b.type = "button";
+    const pin = locations.pins.find(p => p.name === e.name);
+    b.textContent = (pin ? "● " : "○ ") + e.name + " · " + (e.type || "camp");
+    if (e.name === selectedName) b.classList.add("sel");
+    b.addEventListener("click", () => { selectedName = e.name; renderEntries(); renderPins(); });
+    list.appendChild(b);
+  }
+}
+
+function renderPins() {
+  const wrap = $("map-wrap");
+  wrap.querySelectorAll(".pin").forEach(p => p.remove());
+  const img = $("map-img");
+  for (const pin of locations.pins) {
+    const el = document.createElement("div");
+    el.className = "pin " + (TYPE_COLOR[pin.type] || "camp") + (pin.name === selectedName ? " selected" : "");
+    el.style.left = (pin.x * img.naturalWidth * zoom + panX) + "px";
+    el.style.top = (pin.y * img.naturalHeight * zoom + panY) + "px";
+    el.title = pin.name;
+    el.addEventListener("mousedown", ev => {
+      ev.preventDefault();
+      selectedName = pin.name;
+      const move = e => {
+        const r = wrap.getBoundingClientRect();
+        pin.x = (e.clientX - r.left - panX) / (img.naturalWidth * zoom);
+        pin.y = (e.clientY - r.top - panY) / (img.naturalHeight * zoom);
+        pin.x = Math.min(1, Math.max(0, pin.x));
+        pin.y = Math.min(1, Math.max(0, pin.y));
+        renderPins();
+      };
+      const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+    });
+    el.addEventListener("contextmenu", ev => {
+      ev.preventDefault();
+      locations.pins = locations.pins.filter(p => p !== pin);
+      renderPins();
+      renderEntries();
+    });
+    wrap.appendChild(el);
+  }
+}
+
+function fitMap() {
+  const wrap = $("map-wrap");
+  const img = $("map-img");
+  if (!img.naturalWidth) return;
+  const z = Math.min(wrap.clientWidth / img.naturalWidth, wrap.clientHeight / img.naturalHeight);
+  zoom = z;
+  panX = (wrap.clientWidth - img.naturalWidth * z) / 2;
+  panY = (wrap.clientHeight - img.naturalHeight * z) / 2;
+  img.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+  img.style.width = img.naturalWidth + "px";
+  renderPins();
+}
+
+$("map-wrap").addEventListener("click", e => {
+  if (!selectedName || e.target.classList.contains("pin")) return;
+  const img = $("map-img");
+  const r = $("map-wrap").getBoundingClientRect();
+  const x = (e.clientX - r.left - panX) / (img.naturalWidth * zoom);
+  const y = (e.clientY - r.top - panY) / (img.naturalHeight * zoom);
+  if (x < 0 || y < 0 || x > 1 || y > 1) return;
+  const entry = (eventsData.entries || []).find(en => en.name === selectedName);
+  const existing = locations.pins.find(p => p.name === selectedName);
+  if (existing) { existing.x = x; existing.y = y; existing.confirmed = true; }
+  else locations.pins.push({ name: selectedName, type: entry?.type || "camp", x, y, confirmed: true });
+  renderPins();
+  renderEntries();
+});
+
+async function boot() {
+  const [cfg, ev, loc] = await Promise.all([
+    fetch("config.json").then(r => r.json()),
+    fetch("events.json").then(r => r.json()).catch(() => ({ entries: [] })),
+    fetch("map-locations.json").then(r => r.json()).catch(() => null),
+  ]);
+  fillForm(cfg);
+  eventsData = ev;
+  if (loc && Array.isArray(loc.pins)) locations = loc;
+  else if (window.EVENT_MAP) locations = window.EVENT_MAP;
+  renderEntries();
+  const img = $("map-img");
+  if (img.complete) fitMap();
+  else img.addEventListener("load", fitMap);
+}
+
+fetch("/api/me", { credentials: "include" })
+  .then(r => r.json())
+  .then(j => {
+    if (j.ok) {
+      $("login").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      boot();
+    }
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>

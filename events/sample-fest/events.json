@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "source": "sample-fest",
+    "extractedAt": "2026-08-14T00:00:00.000Z",
+    "entryCount": 3,
+    "eventCount": 8
+  },
+  "entries": [
+    {
+      "name": "Main Stage",
+      "type": "sound_stage",
+      "neighbourhood": "North",
+      "claimed": false,
+      "events": [
+        {
+          "owner": "Main Stage",
+          "ownerType": "sound_stage",
+          "title": "Opening Ceremony",
+          "description": "Welcome to Sample Fest. Grab a map, pick a favorite, and we'll see you on the field.",
+          "day": "Thursday",
+          "startTime": "18:00",
+          "endTime": "19:00",
+          "durationHours": 1,
+          "crossesMidnight": false,
+          "tags": ["Welcome"]
+        },
+        {
+          "owner": "Main Stage",
+          "ownerType": "sound_stage",
+          "title": "Sunset Set",
+          "description": "Live music as the light drops. Bring a layer.",
+          "day": "Friday",
+          "startTime": "19:00",
+          "endTime": "21:00",
+          "durationHours": 2,
+          "crossesMidnight": false,
+          "tags": ["Music", "Outdoor"]
+        },
+        {
+          "owner": "Main Stage",
+          "ownerType": "sound_stage",
+          "title": "Closing Circle",
+          "description": "One last gathering before we pack it in.",
+          "day": "Sunday",
+          "startTime": "16:00",
+          "endTime": "17:30",
+          "durationHours": 1.5,
+          "crossesMidnight": false,
+          "tags": ["Welcome"]
+        }
+      ]
+    },
+    {
+      "name": "The Grove",
+      "type": "camp",
+      "neighbourhood": "East",
+      "claimed": false,
+      "events": [
+        {
+          "owner": "The Grove",
+          "ownerType": "camp",
+          "title": "Morning Yoga",
+          "description": "Slow stretch under the trees. All levels, BYO mat if you have one.",
+          "day": "Friday",
+          "startTime": "09:00",
+          "endTime": "10:00",
+          "durationHours": 1,
+          "crossesMidnight": false,
+          "tags": ["Wellness"]
+        },
+        {
+          "owner": "The Grove",
+          "ownerType": "camp",
+          "title": "Tea & Stories",
+          "description": "Hot tea, shade, and whoever wants to talk.",
+          "day": "Saturday",
+          "startTime": "14:00",
+          "endTime": "16:00",
+          "durationHours": 2,
+          "crossesMidnight": false,
+          "tags": ["Chill", "Food"]
+        },
+        {
+          "owner": "The Grove",
+          "ownerType": "camp",
+          "title": "Late Night Hang",
+          "description": "Low lights, leftover snacks, no agenda.",
+          "day": "Saturday",
+          "startTime": "23:00",
+          "endTime": "02:00",
+          "durationHours": 3,
+          "crossesMidnight": true,
+          "tags": ["Chill"]
+        }
+      ]
+    },
+    {
+      "name": "North Pavilion",
+      "type": "art_installation",
+      "neighbourhood": "North",
+      "claimed": false,
+      "events": [
+        {
+          "owner": "North Pavilion",
+          "ownerType": "art_installation",
+          "title": "Light Walk",
+          "description": "A dusk walk through the installation. Strollers welcome.",
+          "day": "Saturday",
+          "startTime": "21:00",
+          "endTime": "22:30",
+          "durationHours": 1.5,
+          "crossesMidnight": false,
+          "tags": ["Art", "Outdoor"]
+        },
+        {
+          "owner": "North Pavilion",
+          "ownerType": "art_installation",
+          "title": "Dawn Viewing",
+          "description": "Early-morning quiet hours at the pavilion.",
+          "day": "Sunday",
+          "startTime": "06:00",
+          "endTime": "07:00",
+          "durationHours": 1,
+          "crossesMidnight": false,
+          "tags": ["Art"]
+        }
+      ]
+    }
+  ]
+}

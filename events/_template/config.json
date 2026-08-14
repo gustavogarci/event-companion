@@ -1,0 +1,68 @@
+{
+  "id": "new-event",
+  "name": "New Event",
+  "shortName": "New Event",
+  "tagline": "Community event schedule",
+  "disclaimer": "",
+  "url": "",
+  "dates": {
+    "start": "2027-08-01",
+    "end": "2027-08-03",
+    "timezone": "America/Vancouver"
+  },
+  "branding": {
+    "logo": "logo.png",
+    "logoAlt": "logo_music.png",
+    "themeColor": "#0a1620",
+    "ogImage": "og-image.png",
+    "defaultTheme": "night",
+    "enabledThemes": ["night", "sky"]
+  },
+  "copy": {
+    "groupLabel": "Venue",
+    "groupLabelPlural": "Venues",
+    "altGroupLabel": "Stage",
+    "typeLabels": {
+      "all": "All",
+      "camp": "Venues",
+      "sound_stage": "Sound stages",
+      "art_installation": "Art installations",
+      "mutant_vehicle": "Art cars"
+    },
+    "emptyBefore": "{name} starts in {days} days ({startLabel}).",
+    "emptyToday": "{name} starts today — see you there.",
+    "emptyTomorrow": "{name} starts tomorrow ({startLabel}).",
+    "emptyAfter": "{name} has wrapped — until next year.",
+    "aboutHtml": "",
+    "spreadsheetUrl": ""
+  },
+  "paths": {
+    "activities": "events.json",
+    "music": "music.json",
+    "mapImage": "map.webp",
+    "mapData": "map-data.js",
+    "aliases": "camp-aliases.json"
+  },
+  "filters": {
+    "type": true,
+    "tags": true,
+    "neighbourhoods": false,
+    "timeOfDay": true,
+    "duration": true,
+    "happeningNow": true
+  },
+  "features": {
+    "map": false,
+    "music": false,
+    "activities": true,
+    "favorites": true,
+    "themes": true,
+    "liveNow": true,
+    "neighbourhoods": false,
+    "easterEgg": false,
+    "devTools": true,
+    "about": true,
+    "analytics": false
+  },
+  "mapAliases": {}
+}

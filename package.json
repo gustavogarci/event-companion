@@ -1,0 +1,15 @@
+{
+  "name": "event-companion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "White-label festival schedule PWA — one engine, per-event packs, feature flags",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "admin": "node scripts/admin-server.js",
+    "use-event": "node scripts/use-event.js",
+    "new-event": "node scripts/new-event.js",
+    "apply-config": "node scripts/apply-config.js",
+    "build": "node scripts/use-event.js"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
+}

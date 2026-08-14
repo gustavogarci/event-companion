@@ -1,0 +1,4 @@
+{
+  "_comment": "Maps misspelled or alternate venue names to a canonical display name. Matching is canonicalized (lowercase, accents stripped).",
+  "aliases": {}
+}

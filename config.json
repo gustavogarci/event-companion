@@ -1,0 +1,68 @@
+{
+  "id": "sample-fest",
+  "name": "Sample Fest",
+  "shortName": "Sample Fest",
+  "tagline": "Community event schedule",
+  "disclaimer": "A demo event pack that ships with the engine. Replace it with your festival.",
+  "url": "",
+  "dates": {
+    "start": "2027-07-01",
+    "end": "2027-07-04",
+    "timezone": "America/Vancouver"
+  },
+  "branding": {
+    "logo": "logo.png",
+    "logoAlt": "logo_music.png",
+    "themeColor": "#0a1620",
+    "ogImage": "og-image.png",
+    "defaultTheme": "night",
+    "enabledThemes": ["night", "sky"]
+  },
+  "copy": {
+    "groupLabel": "Venue",
+    "groupLabelPlural": "Venues",
+    "altGroupLabel": "Stage",
+    "typeLabels": {
+      "all": "All",
+      "camp": "Venues",
+      "sound_stage": "Sound stages",
+      "art_installation": "Art installations",
+      "mutant_vehicle": "Art cars"
+    },
+    "emptyBefore": "{name} starts in {days} days ({startLabel}).",
+    "emptyToday": "{name} starts today — see you there.",
+    "emptyTomorrow": "{name} starts tomorrow ({startLabel}).",
+    "emptyAfter": "{name} has wrapped — until next year.",
+    "aboutHtml": "<p>This is the sample event that ships with Event Companion. Drop in your own schedule JSON, logos, and map to make it yours.</p>",
+    "spreadsheetUrl": ""
+  },
+  "paths": {
+    "activities": "events.json",
+    "music": "music.json",
+    "mapImage": "map.webp",
+    "mapData": "map-data.js",
+    "aliases": "camp-aliases.json"
+  },
+  "filters": {
+    "type": true,
+    "tags": true,
+    "neighbourhoods": true,
+    "timeOfDay": true,
+    "duration": true,
+    "happeningNow": true
+  },
+  "features": {
+    "map": true,
+    "music": false,
+    "activities": true,
+    "favorites": true,
+    "themes": true,
+    "liveNow": true,
+    "neighbourhoods": true,
+    "easterEgg": false,
+    "devTools": true,
+    "about": true,
+    "analytics": false
+  },
+  "mapAliases": {}
+}
